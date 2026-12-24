@@ -1,0 +1,11 @@
+# Private notes stay on this computer. Every Markdown file is ignored except the public README.
+*.md
+!README.md
+CLAUDE.md
+# This computer only
+.DS_Store
+.claude/
+node_modules/
+library-backup-*.json
+# Pictures from trying things out
+samples/*.png

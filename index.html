@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Library</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0d0a07">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Library">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/body-pixel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="hall">
+  <h1 class="for-readers">Library</h1>
+  <div id="view">
+    <canvas id="room" role="img" aria-label="A small library at sunset, with a bookcase, a lamp, and a cat asleep by the window"></canvas>
+    <canvas id="life" aria-hidden="true"></canvas>
+    <div id="shine" aria-hidden="true"></div>
+    <button type="button" id="to-shelf" class="spot" aria-label="Look at the shelves"></button>
+    <button type="button" id="to-upstairs" class="spot" aria-label="Look at the shelves on the second floor" hidden></button>
+    <button type="button" id="to-dome" class="spot" aria-label="Look up at the stars" hidden></button>
+    <button type="button" id="to-cat" class="spot" aria-label="Wake the cat"></button>
+    <button type="button" id="to-garden" class="spot" aria-label="Open the garden window and the cycle calendar"></button>
+    <button type="button" id="to-cards" class="spot" data-place="cards" aria-label="Open the card catalogue"></button>
+    <button type="button" id="to-cafe" class="spot" data-place="cafe" aria-label="Go to the café corner"></button>
+    <button type="button" id="to-desk" class="spot" aria-label="Go to the librarian's desk"></button>
+    <button type="button" id="to-gifts" class="spot" data-place="gifts" aria-label="Open the gift drawer"></button>
+    <button type="button" id="to-nook" class="spot" data-place="nook" aria-label="Go to the reading nook"></button>
+  </div>
+  <section id="near" aria-label="Shelves" hidden></section>
+  <div id="test-bar" class="test-bar" hidden>
+    <label>Test <select id="test-count" aria-label="How many invented books"></select></label>
+    <button type="button" id="test-stop">Leave</button>
+    <select id="test-garden" aria-label="Invented dates for the garden"></select>
+    <select id="test-light" aria-label="Time of day in the window"></select>
+  </div>
+  <div id="notice" class="notice" hidden><p></p><div class="pair"></div></div>
+  <p id="hint" class="hint" hidden>Write your first book</p>
+  <nav id="bar" aria-label="Library">
+    <button type="button" id="go-back" class="square" aria-label="Back to the room" hidden></button>
+    <button type="button" id="open-settings" class="square" aria-label="Settings"></button>
+    <button type="button" id="open-find" class="square" aria-label="Find a book"></button>
+    <button type="button" id="add" class="square plus" aria-label="Write a new book"></button>
+  </nav>
+</main>
+
+<dialog id="tome" class="sheet clear" aria-label="Book">
+  <header class="sheet-top"><p id="tome-place" class="quiet"></p><button type="button" id="tome-close" class="plain">Close</button></header>
+  <div id="book" class="book">
+    <canvas id="page" aria-hidden="true"></canvas>
+    <article id="reading" class="on-page">
+      <p id="read-date" class="date"></p>
+      <h2 id="read-title" tabindex="-1"></h2>
+      <p id="read-note" class="note"></p>
+      <p id="read-type" class="type"></p>
+    </article>
+    <div id="writing" class="on-page" hidden>
+      <div class="top-line">
+        <input id="write-title" type="text" maxlength="200" placeholder="Title, if you like" aria-label="Title, optional" autocomplete="off" enterkeyhint="next">
+        <input id="write-date" type="date" aria-label="Date">
+      </div>
+      <textarea id="write-note" placeholder="What did you notice?" aria-label="Note"></textarea>
+      <div id="write-type" class="kinds" role="radiogroup" aria-label="Kind of book"></div>
+    </div>
+    <canvas id="leaf" aria-hidden="true" hidden></canvas>
+  </div>
+  <footer id="read-foot" class="foot">
+    <button type="button" id="turn-back" class="square small" aria-label="Earlier book"></button>
+    <button type="button" id="edit" class="btn">Edit</button>
+    <button type="button" id="remove" class="btn">Delete</button>
+    <button type="button" id="turn-on" class="square small" aria-label="Later book"></button>
+  </footer>
+  <footer id="write-foot" class="foot" hidden>
+    <button type="button" id="write-cancel" class="btn">Cancel</button>
+    <button type="button" id="write-save" class="btn main">Put on shelf</button>
+  </footer>
+</dialog>
+
+<dialog id="garden" class="garden" aria-label="Garden window">
+  <canvas id="garden-view" width="440" height="956" role="img" aria-label="A garden"></canvas>
+  <canvas id="garden-air" width="440" height="956" aria-hidden="true"></canvas>
+  <div id="scroll" class="unroll">
+    <div id="sheet">
+      <canvas id="paper" aria-hidden="true"></canvas>
+      <section id="calendar" aria-label="Cycle calendar">
+        <header class="month"><button type="button" id="month-back" aria-label="Earlier month"></button><h2 id="month" tabindex="-1" aria-live="polite"></h2><button type="button" id="month-on" aria-label="Later month"></button></header>
+        <div class="week" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+        <div id="days"></div>
+        <div id="cycle"><h3 id="cycle-title" tabindex="-1"></h3><div id="cycle-lines"></div></div>
+        <div class="pair"><button type="button" id="cycle-main" class="btn main"></button><button type="button" id="cycle-other" class="btn" hidden></button></div>
+      </section>
+    </div>
+    <canvas id="rod-low" aria-hidden="true"></canvas>
+    <canvas id="rod-top" aria-hidden="true"></canvas>
+  </div>
+  <canvas id="garden-stars" width="440" height="956" aria-hidden="true"></canvas>
+  <nav class="garden-bar" aria-label="Garden">
+    <button type="button" id="garden-back" class="square" aria-label="Back to the room"></button>
+    <button type="button" id="roll" class="btn">See the garden</button>
+    <button type="button" id="open-about" class="square" aria-label="About this calendar"></button>
+  </nav>
+</dialog>
+
+<dialog id="log" class="ask" aria-labelledby="log-title">
+  <h2 id="log-title" tabindex="-1"></h2>
+  <label class="field">First day <input id="log-start" type="date"></label>
+  <label class="field">Last day <input id="log-end" type="date"></label>
+  <p id="log-note" class="dim"></p>
+  <p id="log-problem" class="problem" role="alert"></p>
+  <div class="pair"><button type="button" id="log-cancel" class="btn">Cancel</button><button type="button" id="log-save" class="btn main">Save</button></div>
+  <button type="button" id="log-delete" class="plain wide" hidden>Delete this period</button>
+</dialog>
+
+<dialog id="about-cycle" class="sheet" aria-labelledby="about-head">
+  <header class="sheet-top"><h2 id="about-head" tabindex="-1">The calendar</h2><button type="button" class="plain" data-close>Close</button></header>
+  <div class="scroll">
+    <section>
+      <dl class="signs">
+        <dt id="about-seal" class="on-paper"></dt><dd>A red wax seal is a day that was logged.</dd>
+        <dt id="about-outline" class="on-paper"></dt><dd>A pale outline is an estimate.</dd>
+      </dl>
+    </section>
+    <section>
+      <h3>How it estimates</h3>
+      <p>The next period is always shown as a range of days. With fewer than 3 complete cycles, that is 28 to 30 days after the last one began. After that, it is the average of the last 6 cycles, give or take how much they usually vary.</p>
+      <p>These are estimates from logged dates, and must not be used for contraception.</p>
+    </section>
+    <section>
+      <h3>The garden</h3>
+      <dl class="signs">
+        <dt id="about-winter" class="on-paper"></dt><dd>Winter: the period. The first 5 days, if no last day is logged.</dd>
+        <dt id="about-spring" class="on-paper"></dt><dd>Spring: after the period, the follicular phase.</dd>
+        <dt id="about-summer" class="on-paper"></dt><dd>Summer: ovulation, about 14 days before the next period.</dd>
+        <dt id="about-autumn" class="on-paper"></dt><dd>Autumn: the luteal phase, until the next period.</dd>
+      </dl>
+      <p>Phases may not apply with hormonal birth control. They can be turned off in Settings. Then only the logged periods are shown.</p>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="place" class="garden" aria-labelledby="place-name">
+  <div id="world" class="world">
+    <canvas id="place-view" width="440" height="956" role="img" aria-label="A room"></canvas>
+    <canvas id="place-air" width="440" height="956" aria-hidden="true"></canvas>
+    <div id="pick"></div>
+    <section id="list" aria-labelledby="list-name" hidden>
+      <canvas id="list-paper" aria-hidden="true"></canvas>
+      <header><h2 id="list-name" tabindex="-1"></h2><button type="button" id="list-rename" class="plain">Rename</button></header>
+      <p id="list-empty">Nothing here yet. Tap the plus to write the first one.</p>
+      <ul id="list-items"></ul>
+    </section>
+    <canvas id="place-front" width="440" height="956" aria-hidden="true"></canvas>
+    <canvas id="place-stars" width="440" height="956" aria-hidden="true"></canvas>
+  </div>
+  <nav class="garden-bar" aria-label="Room">
+    <button type="button" id="place-back" class="square" aria-label="Back"></button>
+    <h2 id="place-name" class="plaque" tabindex="-1"></h2>
+    <button type="button" id="place-add" class="square plus" aria-label="Write a new one"></button>
+  </nav>
+</dialog>
+
+<dialog id="desk" class="garden" aria-labelledby="desk-name">
+  <div id="desk-world" class="world">
+    <canvas id="desk-back" width="440" height="956" role="img" aria-label="A quiet alcove between two bookcases. An owl with round glasses and a knitted waistcoat stands behind a long desk with an iced long black and a sleeping cat."></canvas>
+    <canvas id="desk-owl" width="440" height="956" aria-hidden="true"></canvas>
+    <canvas id="desk-front" width="440" height="956" aria-hidden="true"></canvas>
+    <canvas id="desk-air" width="440" height="956" aria-hidden="true"></canvas>
+    <div id="bubble" aria-live="polite"><div><p id="desk-says"></p><button type="button" id="desk-yes" class="btn main"></button></div></div>
+    <button type="button" id="desk-librarian"></button>
+    <button type="button" id="desk-book" aria-label="Read today's book again" hidden></button>
+    <div id="desk-shine"></div>
+    <canvas id="desk-flying" aria-hidden="true" hidden></canvas>
+  </div>
+  <nav class="garden-bar" aria-label="Room">
+    <button type="button" id="desk-back-out" class="square" aria-label="Back"></button>
+    <h2 id="desk-name" class="plaque" tabindex="-1">Librarian's desk</h2>
+  </nav>
+</dialog>
+
+<dialog id="note" class="ask" aria-labelledby="note-title">
+  <h2 id="note-title" tabindex="-1"></h2>
+  <textarea id="note-text" aria-label="Note" placeholder="In your own words"></textarea>
+  <label class="field" id="note-date-row">Mentioned on <input id="note-date" type="date"></label>
+  <label class="field" id="note-link-row">Link <input id="note-link" type="url" placeholder="If there is one" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+  <label class="field" id="note-kind-row">Kept in <select id="note-kind"></select></label>
+  <p id="note-problem" class="problem" role="alert"></p>
+  <div class="pair"><button type="button" id="note-cancel" class="btn">Cancel</button><button type="button" id="note-save" class="btn main">Save</button></div>
+  <button type="button" id="note-delete" class="plain wide" hidden>Delete this</button>
+</dialog>
+
+<dialog id="drawer" class="ask" aria-labelledby="drawer-title">
+  <h2 id="drawer-title" tabindex="-1"></h2>
+  <input id="drawer-name" type="text" aria-label="Name of the drawer" placeholder="A short name" autocomplete="off" enterkeyhint="done">
+  <p id="drawer-problem" class="problem" role="alert"></p>
+  <div class="pair"><button type="button" id="drawer-cancel" class="btn">Cancel</button><button type="button" id="drawer-save" class="btn main">Save</button></div>
+  <button type="button" id="drawer-delete" class="plain wide" hidden>Delete this drawer and its cards</button>
+</dialog>
+
+<dialog id="finder" class="sheet" aria-labelledby="find-head">
+  <header class="sheet-top"><h2 id="find-head" tabindex="-1">Find a book</h2><button type="button" class="plain" data-close>Close</button></header>
+  <div class="find-tools">
+    <input id="find-words" type="search" placeholder="A word you remember" aria-label="Search by word" autocomplete="off" enterkeyhint="search">
+    <div id="find-type" class="kinds" role="radiogroup" aria-label="Kind of book"></div>
+  </div>
+  <p id="find-count" class="dim" aria-live="polite"></p>
+  <ul id="found" class="scroll"></ul>
+</dialog>
+
+<dialog id="settings" class="sheet" aria-labelledby="settings-head">
+  <header class="sheet-top"><h2 id="settings-head" tabindex="-1">Settings</h2><button type="button" class="plain" data-close>Close</button></header>
+  <div class="scroll">
+    <section>
+      <h3>Backup</h3>
+      <p>Everything you write here is only on this phone. A backup is one locked file that you can keep somewhere safe, such as iCloud Drive.</p>
+      <p id="last-backup" class="dim"></p>
+      <div class="pair"><button type="button" id="backup-save" class="btn main">Back up</button><button type="button" id="backup-load" class="btn">Restore</button></div>
+      <input type="file" id="backup-file" accept=".json,application/json" hidden>
+    </section>
+    <section>
+      <h3>Garden window</h3>
+      <label class="show"><input id="phases" type="checkbox"> Show phases and estimates</label>
+      <p>Turned off, the calendar keeps only the logged periods. Phases may not apply with hormonal birth control.</p>
+      <label class="field">Light in the window <select id="zone"></select></label>
+      <p class="dim">The window follows the time of day in the place you pick. This is stored only on this phone.</p>
+    </section>
+    <section>
+      <h3>Test mode</h3>
+      <p>See how the library looks with more books, and the garden in each season. Everything in it is invented, and what you wrote is not touched. Pick a larger number to watch the library grow.</p>
+      <button type="button" id="test-start" class="btn">Start test mode</button>
+    </section>
+    <section>
+      <h3>Private</h3>
+      <p>Nothing you write leaves this phone, unless you save a backup yourself. This app never contacts another site. A link you saved with a gift opens in Safari only when you tap it.</p>
+      <p id="about" class="dim"></p>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="ask" class="ask" aria-labelledby="ask-title">
+  <h2 id="ask-title" tabindex="-1"></h2>
+  <p id="ask-text"></p>
+  <div id="ask-pass" hidden>
+    <input id="pass" type="password" aria-label="Passphrase" placeholder="Passphrase" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <input id="pass-again" type="password" aria-label="The same passphrase again" placeholder="The same again" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label class="show"><input id="pass-show" type="checkbox"> Show it</label>
+    <p id="pass-problem" class="problem" role="alert"></p>
+  </div>
+  <div class="pair"><button type="button" id="ask-no" class="btn"></button><button type="button" id="ask-yes" class="btn main"></button></div>
+</dialog>
+
+<section id="install" class="install" hidden>
+  <h2>Library lives on your Home Screen</h2>
+  <ol>
+    <li>Tap the Share button in Safari</li>
+    <li>Choose Add to Home Screen</li>
+    <li>Open Library from there</li>
+  </ol>
+  <p>Books are kept only in the Home Screen app, so writing is turned off here.</p>
+</section>
+
+<div id="toast" class="toast" role="status" hidden><span></span><button type="button" class="plain">Undo</button></div>
+<canvas id="sprite" aria-hidden="true" hidden></canvas>
+<noscript>Library needs JavaScript.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
