@@ -13,6 +13,7 @@ import * as garden from './garden.js';
 import * as places from './places.js';
 import * as desk from './desk.js';
 import { waiting } from './daily.js';
+import { opens } from './lock.js';
 
 const store = openStore(), root = document.documentElement, params = new URLSearchParams(location.search), here = ['localhost', '127.0.0.1'].includes(location.hostname);
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, installed = standalone || (here && !params.has('safari')); // on the computer it can be tried without installing
@@ -91,7 +92,9 @@ $('to-garden').onclick = (e) => goTo(e, garden.show);
 // ---- café corner, card catalogue, gift drawer, reading nook -----------------------------------
 
 places.setup({ store, today, keep: (changes) => tried(() => store.keep(changes), 'Nothing was changed.'), closed: comeBack });
-for (const b of document.querySelectorAll('.spot[data-place]')) b.onclick = (e) => goTo(e, () => places.show(b.dataset.place));
+// The gift drawer asks for its password every time. The key turns only after the right one.
+const unlock = () => ask({ title: 'The drawer is locked', text: 'Type the password to open it.', yes: 'Open', no: 'Cancel', pass: 'word', check: async (word) => { if (!word.trim()) throw new Error('Type the password first.'); if (!(await opens(word))) throw new Error('That is not the password.'); return true; } });
+for (const b of document.querySelectorAll('.spot[data-place]')) b.onclick = async () => { if (leaning || (b.dataset.place === 'gifts' && !(await unlock()))) return; goTo({ currentTarget: b }, () => places.show(b.dataset.place)); };
 
 // ---- the librarian ------------------------------------------------------------------------------
 

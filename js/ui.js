@@ -76,18 +76,20 @@ export function fitWorld(box, world) {
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
 export function open(id, focus) { const d = $(id); if (!d.open) d.showModal(); (focus ?? d.querySelector('h2'))?.focus(); return d; }
 
-// Asks a question and answers true or false. With `pass`, asks for a passphrase and answers with it, or null.
+// Asks a question and answers true or false. With `pass`, asks for a passphrase and answers with it, or null: 'new' to choose one,
+// 'old' to type it again, 'word' for a short password that also opens with the return key.
 // `check` runs when Yes is tapped: it may take a moment, and an error it throws is shown instead of closing.
 export function ask({ title, text = '', yes = 'OK', no = null, pass = null, check = null }) {
   const d = $('ask'), field = $('pass'), again = $('pass-again'), problem = $('pass-problem'); $('ask-title').textContent = title; $('ask-text').textContent = text; $('ask-text').hidden = !text; $('ask-yes').textContent = yes; $('ask-no').textContent = no ?? ''; $('ask-no').hidden = !no;
-  $('ask-pass').hidden = !pass; again.hidden = pass !== 'new'; field.value = again.value = problem.textContent = ''; $('pass-show').checked = false; field.type = again.type = 'password'; field.autocomplete = again.autocomplete = pass === 'new' ? 'new-password' : 'current-password';
+  $('ask-pass').hidden = !pass; again.hidden = pass !== 'new'; field.value = again.value = problem.textContent = ''; $('pass-show').checked = false; field.type = again.type = 'password'; field.autocomplete = again.autocomplete = pass === 'new' ? 'new-password' : pass === 'word' ? 'off' : 'current-password';
+  field.placeholder = pass === 'word' ? 'Password' : 'Passphrase'; field.setAttribute('aria-label', field.placeholder); field.enterKeyHint = pass === 'word' ? 'go' : ''; field.onkeydown = (e) => { if (pass === 'word' && e.key === 'Enter') { e.preventDefault(); $('ask-yes').click(); } };
   return new Promise((answer) => {
     let result = pass ? null : false, busy = false;
     $('ask-no').onclick = () => { if (!busy) d.close(); };
     $('ask-yes').onclick = async () => {
       if (busy) return; problem.textContent = '';
       if (pass === 'new' && field.value !== again.value) { problem.textContent = 'These two are not the same.'; return; }
-      if (check) { busy = true; $('ask-yes').disabled = true; try { result = await check(field.value); } catch (e) { problem.textContent = e.message; return; } finally { busy = false; $('ask-yes').disabled = false; } } else result = pass ? field.value : true;
+      if (check) { busy = true; $('ask-yes').disabled = true; try { result = await check(field.value); } catch (e) { problem.textContent = e.message; if (pass === 'word') { field.focus(); field.select(); } return; } finally { busy = false; $('ask-yes').disabled = false; } } else result = pass ? field.value : true;
       d.close();
     };
     d.oncancel = (e) => { if (busy) e.preventDefault(); }; d.onclose = () => { field.value = again.value = ''; answer(result); };
