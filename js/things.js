@@ -13,6 +13,7 @@ export const PLACES = {
 export const DRAWERS = [{ id: 'colours', name: 'Colours' }, { id: 'flowers', name: 'Flowers' }, { id: 'music', name: 'Music' }, { id: 'scents', name: 'Scents' }, { id: 'sizes', name: 'Sizes' }, { id: 'other', name: 'Other' }];
 export const kindsOf = (place, drawers) => (place === 'cards' ? drawers : PLACES[place].kinds);
 export const LONGEST_NAME = 24;
+export const LONGEST = 5000000; // letters in one note: more than the phone has room for, so whatever could be saved can also be read again
 
 // What one list shows: the newest first. Gifts that were already given come last.
 export function listOf(things, place, kind) {
@@ -50,6 +51,6 @@ export function withoutDrawer({ things, drawers }, id) {
 const text = (s, max) => typeof s === 'string' && s.length <= max && s.trim().length > 0;
 export function validThings({ things, drawers }) {
   const seen = () => { const ids = new Set(); return (x) => Boolean(x) && text(x.id, 60) && !ids.has(x.id) && Boolean(ids.add(x.id)); }, newDrawer = seen(), newThing = seen();
-  return Array.isArray(drawers) && Array.isArray(things) && drawers.every((d) => newDrawer(d) && text(d.name, 100)) && things.every((t) => newThing(t) && Object.hasOwn(PLACES, t.place) && kindsOf(t.place, drawers).some((k) => k.id === t.kind) && text(t.text, 50000) && Number.isFinite(t.at)
+  return Array.isArray(drawers) && Array.isArray(things) && drawers.every((d) => newDrawer(d) && text(d.name, 100)) && things.every((t) => newThing(t) && Object.hasOwn(PLACES, t.place) && kindsOf(t.place, drawers).some((k) => k.id === t.kind) && text(t.text, LONGEST) && Number.isFinite(t.at)
     && (t.place === 'gifts' ? isDate(t.date) && (t.link === null || (typeof t.link === 'string' && cleanLink(t.link) === t.link)) && (t.given === null || isDate(t.given)) : t.date === null && t.link === null && t.given === null));
 }

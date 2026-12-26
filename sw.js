@@ -1,6 +1,6 @@
 // Keeps a complete copy of the app on the phone, so it opens instantly and without internet.
 // Each version has its own copy. A new version is used only once every file of it has arrived. Books are not kept here: see js/store.js.
-const VERSION = '5aa5f4f567'; // set by: npm run stamp
+const VERSION = 'cdd266d123'; // set by: npm run stamp
 const CACHE = `library-app-${VERSION}`;
 const FILES = [
   './', 'index.html', 'style.css', 'manifest.webmanifest', 'fonts/body-pixel.ttf', 'icons/icon-180.png', 'icons/icon-192.png',

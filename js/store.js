@@ -8,13 +8,23 @@ export function openStore(phone = localStorage) {
   const read = (key) => { try { return JSON.parse(phone.getItem(key)) ?? null; } catch { return null; } };
   const nicety = (fn) => { try { fn(); } catch { /* the phone is full: never stop for something this small */ } };
   let real = empty(), damaged = false, test = null, testDaily = null, daily = read(DAILY); if (!validDaily(daily)) daily = null;
+  // Puts damaged data aside, once, so it could still be rescued. False if the phone is full.
+  const rescue = (raw) => {
+    const name = `${BOOKS}.damaged-`; for (let i = 0; i < phone.length; i++) { const k = phone.key(i); if (k.startsWith(name) && phone.getItem(k) === raw) return true; }
+    try { phone.setItem(`${name}${Date.now()}`, raw); return true; } catch { return false; }
+  };
+  let only = null; // damaged data that exists nowhere else yet
+  const write = (next) => { // refuses what the next start could not read, and never writes over the only copy of something damaged
+    if (!valid(next)) throw new Error('This could not be read again later'); if (only !== null) { if (!rescue(only)) throw new Error('There is no room to keep the damaged data'); only = null; }
+    phone.setItem(BOOKS, JSON.stringify({ version: VERSION, ...next })); real = next;
+  };
   const raw = phone.getItem(BOOKS);
   if (raw !== null) {
     let data = null; try { const d = JSON.parse(raw); data = { ...upgrade(d, d.version), version: d.version }; } catch { /* handled below */ }
     if (data && data.version <= VERSION && valid(data)) {
       if (data.version < VERSION) nicety(() => phone.setItem(`${BOOKS}.v${data.version}`, raw)); // keep the original, untouched
       real = parts(data);
-    } else { damaged = true; phone.setItem(`${BOOKS}.damaged-${Date.now()}`, raw); } // keep it, so it could still be rescued
+    } else { damaged = true; if (!rescue(raw)) only = raw; }
   }
   return {
     damaged,
@@ -31,11 +41,11 @@ export function openStore(phone = localStorage) {
     // Throws if the phone refuses to save, so the caller can say so. The screen changes only after this worked.
     keep(changes) {
       const next = { ...(test ?? real), ...changes }; next.most = Math.max(next.most, next.books.length); if (test) { test = next; return; }
-      phone.setItem(BOOKS, JSON.stringify({ version: VERSION, ...next })); real = next;
+      write(next);
     },
     save(books, most = 0) { this.keep({ books, most: Math.max(this.most, most) }); },
     // A restored backup replaces everything. What was there before is kept once under its own name.
-    replace(data) { const old = phone.getItem(BOOKS), next = parts(data); if (old !== null) nicety(() => phone.setItem(`${BOOKS}.before-restore`, old)); phone.setItem(BOOKS, JSON.stringify({ version: VERSION, ...next })); real = next; },
+    replace(data) { const old = phone.getItem(BOOKS), next = parts(data); if (old !== null) nicety(() => phone.setItem(`${BOOKS}.before-restore`, old)); write(next); },
 
     startTest(books, more = {}) { testDaily = null; test = { ...empty(), ...test, ...more, books, most: books.length }; },
     stopTest() { test = null; },

@@ -5,7 +5,7 @@
 // Version 2 adds { periods: [{ id, start, end, at, answer }], phases }: the cycle calendar, and whether it shows estimates.
 // Version 3 adds { things, drawers }: the café corner, card catalogue, gift drawer and reading nook. See js/things.js.
 import { TYPES, isDate } from './library.js';
-import { DRAWERS, validThings } from './things.js';
+import { DRAWERS, LONGEST, validThings } from './things.js';
 
 export const VERSION = 3, FORMAT = 'library-app-backup', SHORTEST = 8;
 const TURNS = 600000;
@@ -18,7 +18,7 @@ const text = (s, max) => typeof s === 'string' && s.length <= max;
 export function valid(data) {
   const ids = new Set();
   return Boolean(data) && Array.isArray(data.books) && Number.isInteger(data.most) && data.most >= data.books.length && data.books.every((b) => b && text(b.id, 60) && b.id && !ids.has(b.id) && ids.add(b.id)
-    && text(b.note, 50000) && b.note.trim() && text(b.title, 300) && TYPES.some((t) => t.id === b.type) && isDate(b.date) && Number.isFinite(b.at) && Number.isInteger(b.look) && b.look >= 0 && b.look < 100000) && Array.isArray(data.periods) && typeof data.phases === 'boolean' && validPeriods(data.periods) && validThings(data);
+    && text(b.note, LONGEST) && b.note.trim() && text(b.title, 300) && TYPES.some((t) => t.id === b.type) && isDate(b.date) && Number.isFinite(b.at) && Number.isInteger(b.look) && b.look >= 0 && b.look < 100000) && Array.isArray(data.periods) && typeof data.phases === 'boolean' && validPeriods(data.periods) && validThings(data);
 }
 function validPeriods(periods) {
   const ids = new Set(), list = [...periods].sort((a, b) => (a?.start < b?.start ? -1 : 1));
